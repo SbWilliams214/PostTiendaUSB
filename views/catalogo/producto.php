@@ -13,7 +13,7 @@
             <?php endif; ?>
         </div>
         <div class="product-detail-info">
-            <span class="product-brand"><?= htmlspecialchars($p['compania'] ?? '') ?></span>
+            <span class="product-brand"><?= htmlspecialchars($p['categoria'] ?? '') ?></span>
             <h1><?= htmlspecialchars($p['nombre']) ?></h1>
             <p class="product-category"><?= htmlspecialchars($p['categoria'] ?? '') ?></p>
             <p class="product-desc"><?= nl2br(htmlspecialchars($p['descripcion'] ?? '')) ?></p>

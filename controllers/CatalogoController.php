@@ -13,9 +13,9 @@ class CatalogoController {
         $where = "WHERE i.status='activo'";
         $params = [];
         if ($cat > 0) { $where .= " AND i.id_categoria=?"; $params[] = $cat; }
-        if ($buscar) { $where .= " AND (i.nombre LIKE ? OR cm.nombre LIKE ?)"; $like = "%{$buscar}%"; $params[] = $like; $params[] = $like; }
+        if ($buscar) { $where .= " AND i.nombre LIKE ?"; $like = "%{$buscar}%"; $params[] = $like; }
 
-        $stmt = $this->pdo->prepare("SELECT i.*, cm.nombre AS compania FROM inventario i LEFT JOIN compania_marca cm ON cm.id=i.id_compania $where ORDER BY i.nombre");
+        $stmt = $this->pdo->prepare("SELECT i.*, c.nombre AS categoria FROM inventario i LEFT JOIN categoria c ON c.id=i.id_categoria $where ORDER BY i.nombre");
         $stmt->execute($params);
 
         $viewData = [
@@ -45,7 +45,7 @@ class CatalogoController {
     public function producto() {
         global $viewData;
         $id = (int)($_GET['id'] ?? 0);
-        $stmt = $this->pdo->prepare("SELECT i.*, cm.nombre AS compania, c.nombre AS categoria FROM inventario i LEFT JOIN compania_marca cm ON cm.id=i.id_compania LEFT JOIN categoria c ON c.id=i.id_categoria WHERE i.id=? AND i.status='activo'");
+        $stmt = $this->pdo->prepare("SELECT i.*, c.nombre AS categoria FROM inventario i LEFT JOIN categoria c ON c.id=i.id_categoria WHERE i.id=? AND i.status='activo'");
         $stmt->execute([$id]);
         $viewData = ['producto' => $stmt->fetch(PDO::FETCH_ASSOC)];
     }
@@ -61,9 +61,14 @@ class CatalogoController {
             $_SESSION['redirect_after_login'] = 'index.php?page=catalogo&vista=checkout';
             header('Location: index.php?page=catalogo&vista=login'); exit;
         }
-        $stmt = $this->pdo->prepare("SELECT valor FROM configuraciones WHERE clave='qr_general'");
-        $stmt->execute();
-        $viewData = ['qr_path' => $stmt->fetchColumn()];
+        $viewData = ['qr_path' => ''];
+        try {
+            $stmt = $this->pdo->prepare("SELECT valor FROM configuraciones WHERE clave='qr_general'");
+            $stmt->execute();
+            $viewData['qr_path'] = $stmt->fetchColumn() ?: '';
+        } catch (PDOException $e) {
+            // configuraciones table may not exist in sales-only schema
+        }
     }
 
     public function login() {

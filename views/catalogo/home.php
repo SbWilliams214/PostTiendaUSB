@@ -45,14 +45,14 @@
     <!-- Products grid -->
     <section class="product-grid" id="productGrid">
         <?php foreach (($d['productos'] ?? []) as $p): ?>
-        <div class="product-card" data-name="<?= strtolower(htmlspecialchars($p['nombre'])) ?>" data-brand="<?= strtolower(htmlspecialchars($p['compania'] ?? '')) ?>">
+        <div class="product-card" data-name="<?= strtolower(htmlspecialchars($p['nombre'])) ?>" data-brand="<?= strtolower(htmlspecialchars($p['categoria'] ?? '')) ?>">
             <?php if ($p['ruta_image']): ?>
                 <img src="<?= htmlspecialchars($p['ruta_image']) ?>" alt="<?= htmlspecialchars($p['nombre']) ?>" class="product-card-img">
             <?php else: ?>
                 <div class="product-card-img placeholder-img">Sin imagen</div>
             <?php endif; ?>
             <div class="product-card-body">
-                <span class="product-brand"><?= htmlspecialchars($p['compania'] ?? '') ?></span>
+                <span class="product-brand"><?= htmlspecialchars($p['categoria'] ?? '') ?></span>
                 <h3 class="product-name"><?= htmlspecialchars($p['nombre']) ?></h3>
                 <p class="product-price">Bs <?= number_format($p['precio_venta'], 2) ?></p>
                 <div class="product-card-actions">
